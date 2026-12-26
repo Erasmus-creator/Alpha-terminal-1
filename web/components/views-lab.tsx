@@ -44,8 +44,8 @@ function Val({ st, pick }: { st: Stock; pick: React.ReactNode }) {
     {e && <section className="panel"><h2>Price / earnings since {String(e.t[0]).slice(0, 4)}</h2><Lines label="Price to earnings history" x={e.t} h={220} f={(v) => fx(v, 0)} series={[{ name: "P/E at quarter end", v: e.pe.map((x) => (x > 0 && x < 200 ? x : null)) }, ...(pe ? [{ name: "Ten-year median", v: e.t.map(() => pe.p50), dash: true }] : [])]} /><p className="dim sm">Loss-making quarters and ratios above 200 are left blank.</p></section>}</>;
 }
 
-type Hold = { id: string; qty: number; cost: number };
-const EX: Hold[] = [{ id: "MSFT", qty: 20, cost: 410 }, { id: "GOOG", qty: 30, cost: 170 }, { id: "NVDA", qty: 40, cost: 120 }, { id: "HDFCBANK", qty: 300, cost: 780 }, { id: "INFY", qty: 150, cost: 1500 }];
+export type Hold = { id: string; qty: number; cost: number };
+export const EX: Hold[] = [{ id: "MSFT", qty: 20, cost: 410 }, { id: "GOOG", qty: 30, cost: 170 }, { id: "NVDA", qty: 40, cost: 120 }, { id: "HDFCBANK", qty: 300, cost: 780 }, { id: "INFY", qty: 150, cost: 1500 }];
 export function Portfolio() {
   const { rows, meta, go } = useApp(), [h, setH] = useStored<Hold[]>("holdings", EX), [add, setAdd] = useState<Hold>({ id: "AAPL", qty: 10, cost: 0 }), [ccy, setCcy] = useState<"USD" | "INR">("USD"), st = useStocks(h.map((x) => x.id)), example = JSON.stringify(h) === JSON.stringify(EX);
   const rate = (c: string) => (c === ccy ? 1 : ccy === "USD" ? 1 / meta.inr : meta.inr);

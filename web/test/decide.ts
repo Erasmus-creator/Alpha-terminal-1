@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import * as d from "../lib/decide.ts";
+let s = d.sizeFor(50000, 1, 20, 100, 94); assert.deepEqual([s.shares, s.loss, s.limit], [83, 498, "risk"]);
+s = d.sizeFor(50000, 1, 20, 100, 99.5); assert.deepEqual([s.shares, s.cost, s.limit], [100, 10000, "size"]);
+assert.equal(d.sizeFor(50000, 1, 20, 100, 100).shares, 0); assert.equal(d.sizeFor(0, 1, 20, 100, 90).shares, 0);
+const x: d.Decision = { id: "A", sym: "A", market: "US", ccy: "USD", kind: "bought", at: "2026-01-01T00:00:00Z", price: 100, shares: 1, stop: 90, bench: 500, why: "", wrong: "", horizon: "", warnings: [] };
+let r = d.result(x, 120, 550); assert.ok(Math.abs(r.ret - 0.2) < 1e-12 && Math.abs(r.edge! - 0.1) < 1e-12);
+assert.equal(d.result({ ...x, bench: null }, 120, 550).edge, null);
+r = d.result({ ...x, closed: { at: "", price: 90, bench: 500 } }, 999, 999); assert.ok(Math.abs(r.edge! + 0.1) < 1e-12);
+assert.match(d.verdict(d.summary([0.1, 0.2])), /2 of 30/);
+const many = Array.from({ length: 40 }, (_, i) => 0.05 + (i % 2 ? 0.01 : -0.01)); assert.match(d.verdict(d.summary(many)), /ahead/); assert.match(d.verdict(d.summary(many.map((e) => -e))), /behind/);
+assert.match(d.verdict(d.summary(many.map((_, i) => (i % 2 ? 0.1 : -0.1)))), /No clear/);
+assert.deepEqual(d.addHolding([{ id: "A", qty: 10, cost: 100 }], "A", 10, 200), [{ id: "A", qty: 20, cost: 150 }]); assert.equal(d.addHolding([{ id: "A", qty: 10, cost: 0 }], "A", 10, 200)[0].cost, 0);
+assert.equal(d.parseBackup("nope"), null); assert.equal(d.parseBackup('[{"id":1}]'), null); assert.equal(d.parseBackup(JSON.stringify([x]))!.length, 1);
+console.log("ok");
