@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alpha-terminal"
+version = "0.1.0"
+description = "Transparent equity research engine for US and Indian stocks"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["numpy>=2", "pandas>=2.2", "statsmodels>=0.14.4", "scikit-learn>=1.5"]
+
+[project.optional-dependencies]
+api = ["fastapi>=0.115", "uvicorn>=0.30"]
+test = ["pytest>=8", "httpx>=0.27"]
+
+[tool.setuptools.packages.find]
+include = ["alpha_terminal*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
